@@ -1,0 +1,24 @@
+{
+  "unit": "INR_per_gram",
+  "benchmark": "IBJA_Retail_India_Reference",
+  "series_22k": [
+    {"month": "2025-07", "price_inr": 6680},
+    {"month": "2025-08", "price_inr": 6740},
+    {"month": "2025-09", "price_inr": 6890},
+    {"month": "2025-10", "price_inr": 7120},
+    {"month": "2025-11", "price_inr": 7010},
+    {"month": "2025-12", "price_inr": 6950},
+    {"month": "2026-01", "price_inr": 7180},
+    {"month": "2026-02", "price_inr": 7290},
+    {"month": "2026-03", "price_inr": 7410},
+    {"month": "2026-04", "price_inr": 7350},
+    {"month": "2026-05", "price_inr": 7520},
+    {"month": "2026-06", "price_inr": 7480},
+    {"month": "2026-07", "price_inr": 7610},
+    {"month": "2026-08", "price_inr": 7550},
+    {"month": "2026-09", "price_inr": 7740},
+    {"month": "2026-10", "price_inr": 7890},
+    {"month": "2026-11", "price_inr": 7680}
+  ],
+  "stress_drop_scenarios_pct": [10, 15]
+}

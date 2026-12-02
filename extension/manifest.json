@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "LendGuard AI — Loan Dark-Pattern & KFS Guard",
+  "version": "0.1.0",
+  "description": "Detects pre-checked add-ons, hidden consent traps, invasive permissions, and missing RBI KFS disclosures on loan checkout pages.",
+  "permissions": ["activeTab", "scripting"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LendGuard AI Page Guard"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

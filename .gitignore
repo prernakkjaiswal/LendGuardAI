@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Environments & secrets
+.env
+.env.local
+backend/.env
+
+# Data / Chroma / Artifacts
+data/chroma_db/
+ml/outputs/
+ml/checkpoints/
+*.wav
+*.mp3
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/npm-debug.log*

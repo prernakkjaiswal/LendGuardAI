@@ -1,0 +1,58 @@
+[
+  {
+    "circular_id": "RBI/2024-25/18 DOR.STR.REC.13/13.03.00/2024-25",
+    "title": "Key Facts Statement (KFS) for Loans & Advances",
+    "section": "Mandatory KFS Disclosure & Unlisted Fees",
+    "topic": "kfs_unlisted_fee",
+    "tags": ["kfs", "hidden charge", "processing fee", "apr", "disclosure"],
+    "excerpt": "Regulated entities must provide a standardized Key Facts Statement (KFS) in simple language before loan execution. Any fees, charges, or third-party recoveries not mentioned in the KFS cannot be charged to the borrower at any stage without explicit borrower consent."
+  },
+  {
+    "circular_id": "RBI/2024-25/18 DOR.STR.REC.13/13.03.00/2024-25",
+    "title": "Key Facts Statement (KFS) for Loans & Advances",
+    "section": "APR & Total Amount Payable Transparency",
+    "topic": "apr_gap",
+    "tags": ["apr", "effective rate", "flat rate", "factor rate", "total payable"],
+    "excerpt": "The KFS must clearly compute and disclose the Annual Percentage Rate (APR) inclusive of all upfront and recurring charges along with the exact total amount payable over the loan tenure."
+  },
+  {
+    "circular_id": "RBI/2022-23/111 DOR.ORG.REC.65/21.04.158/2022-23",
+    "title": "Guidelines on Digital Lending",
+    "section": "Cooling-Off / Look-Up Period & Explicit Consent",
+    "topic": "cooling_off_consent",
+    "tags": ["cooling off", "look-up", "dark pattern", "prechecked", "consent", "add-on"],
+    "excerpt": "Borrowers shall be given an explicit cooling-off/look-up period to exit digital loans by paying principal and proportionate APR without penalty. Bundled products or data permissions require explicit, unbundled borrower consent."
+  },
+  {
+    "circular_id": "RBI/2023-24/53 DOR.MCS.REC.28/01.01.001/2023-24",
+    "title": "Fair Lending Practice — Penal Charges in Loan Accounts",
+    "section": "Prohibition of Penal Interest Capitalization",
+    "topic": "penal_charges",
+    "tags": ["penal", "penalty", "compounding", "capitalization", "late fee"],
+    "excerpt": "Penalty for default or non-compliance shall be treated as penal charges and not levied in the form of penal interest added to the rate of interest. There shall be no capitalization of penal charges (no further interest computed on such charges)."
+  },
+  {
+    "circular_id": "RBI Gold/Silver Collateral Directions",
+    "title": "Lending Against Gold and Silver Collateral — Tiered LTV Caps",
+    "section": "Loan-to-Value (LTV) Limits",
+    "topic": "gold_ltv_cap",
+    "tags": ["gold", "ltv", "85%", "80%", "75%", "margin call", "collateral"],
+    "excerpt": "Tiered LTV caps apply across the loan lifecycle: up to 85% for loans up to Rs 2.5 lakh, up to 80% for loans above Rs 2.5 lakh up to Rs 5 lakh, and up to 75% for loans above Rs 5 lakh."
+  },
+  {
+    "circular_id": "RBI Gold/Silver Collateral Directions",
+    "title": "Lending Against Gold and Silver Collateral — Valuation & Weight",
+    "section": "Gross vs. Stone/Non-Gold Weight Deduction",
+    "topic": "gold_weight_valuation",
+    "tags": ["gold", "gross weight", "net weight", "stone deduction", "purity", "assay"],
+    "excerpt": "Lenders must transparently measure and document gross weight, stone/non-gold weight deductions, net gold weight, and purity in the standardized valuation certificate issued to the borrower."
+  },
+  {
+    "circular_id": "RBI Gold/Silver Collateral Directions",
+    "title": "Lending Against Gold and Silver Collateral — Auction & Surplus Refund",
+    "section": "Auction Notice, Reserve Floor & 7-Working-Day Surplus Refund",
+    "topic": "gold_auction_surplus",
+    "tags": ["auction", "notice", "reserve price", "90%", "85%", "surplus", "7 working days"],
+    "excerpt": "Lenders must give clear prior auction notice, set reserve prices at not less than 90% of current market value (85% only after two failed auction attempts), and refund any auction surplus to the borrower within 7 working days."
+  }
+]
