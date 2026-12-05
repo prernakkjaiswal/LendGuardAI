@@ -5,6 +5,7 @@ from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
+from app.core.config import get_settings
 from app.schemas.audit import (
     AuditResponse,
     ExtensionScanRequest,
@@ -51,6 +52,12 @@ async def audit_uploaded_document(
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+    max_bytes = get_settings().max_upload_mb * 1024 * 1024
+    if len(content) > max_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail=f"Uploaded file exceeds {get_settings().max_upload_mb} MB limit.",
+        )
 
     filename = (file.filename or "").lower()
     content_type = (file.content_type or "").lower()
