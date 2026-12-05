@@ -84,6 +84,35 @@ def test_gold_loan_allows_85_reserve_only_after_two_failed_auctions():
     assert check_gold_loan_compliance(loan) == []
 
 
+def test_gold_loan_flags_off_venue_bullet_compounding_and_restricted_collateral():
+    loan = StandardizedLoanData(
+        loan_type=LoanType.GOLD_LOAN,
+        sanctioned_amount_inr=150_000,
+        stated_interest_rate_pct=15.0,
+        rate_type=RateType.BULLET,
+        repayment_frequency=RepaymentFrequency.BULLET,
+        tenure_periods=6,
+        gold_collateral=GoldCollateralTerms(
+            gross_weight_grams=70.0,
+            stone_deduction_grams=0.0,
+            stone_deduction_itemized=True,
+            collateral_type="coins",  # > 50g coin cap
+            assessed_value_inr=250_000,
+            auction_notice_days=15,
+            auction_reserve_floor_pct=90.0,
+            surplus_refund_days=7,
+            off_venue_private_sale=True,
+            bullet_compounding_or_renewal_trap=True,
+        ),
+    )
+    codes = {f.code for f in check_gold_loan_compliance(loan)}
+    assert {
+        "GOLD_OFF_VENUE_AUCTION",
+        "GOLD_BULLET_COMPOUNDING_TRAP",
+        "GOLD_RESTRICTED_COLLATERAL",
+    }.issubset(codes)
+
+
 def test_kfs_rules_flag_hidden_fees_prechecked_and_penal_capitalization():
     loan = StandardizedLoanData(
         loan_type=LoanType.PERSONAL_LOAN,

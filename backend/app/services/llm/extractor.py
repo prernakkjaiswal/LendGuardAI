@@ -166,6 +166,18 @@ def extract_loan_data_heuristic(
         reserve_pct = _parse_inr(r"reserve\s*price\s*[:\-]?\s*([\d.]+)\s*%", redacted_text)
         surplus_days = _parse_int(r"surplus\s*(?:refund)?\s*(?:within)?\s*(\d+)\s*(?:working\s*)?days?", redacted_text)
         stone_itemized = False if "stone deduction not itemized" in lower or (gross_w is not None and net_w is None and stone_w is None) else True
+        if any(k in lower for k in ["primary bullion", "gold bar", "bullion"]):
+            collateral_type = "bullion"
+        elif any(k in lower for k in ["gold etf", "etf unit", "gold mutual fund"]):
+            collateral_type = "gold_etf"
+        elif "coin" in lower:
+            collateral_type = "coins"
+        else:
+            collateral_type = "ornaments"
+        off_venue = True if any(k in lower for k in ["private sale", "off-venue", "off venue", "private treaty"]) else None
+        bullet_trap = True if (
+            ("bullet" in lower and any(k in lower for k in ["compound", "rollover", "renewal fee", "balloon"]))
+        ) else None
 
         gold_terms = GoldCollateralTerms(
             gross_weight_grams=gross_w,
@@ -179,6 +191,9 @@ def extract_loan_data_heuristic(
             auction_reserve_floor_pct=reserve_pct,
             surplus_refund_days=surplus_days,
             stone_deduction_itemized=stone_itemized,
+            collateral_type=collateral_type,
+            off_venue_private_sale=off_venue,
+            bullet_compounding_or_renewal_trap=bullet_trap,
         )
 
     clauses: list[ExtractedClause] = []

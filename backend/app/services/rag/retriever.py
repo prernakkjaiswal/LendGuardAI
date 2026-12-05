@@ -25,7 +25,10 @@ _FLAG_TOPIC_MAP: dict[str, str] = {
     "GOLD_WEIGHT_DEDUCTION_UNCLEAR": "gold_weight_valuation",
     "GOLD_SHORT_AUCTION_NOTICE": "gold_auction_surplus",
     "GOLD_RESERVE_PRICE_VIOLATION": "gold_auction_surplus",
+    "GOLD_OFF_VENUE_AUCTION": "gold_auction_surplus",
     "GOLD_SURPLUS_REFUND_DELAY": "gold_auction_surplus",
+    "GOLD_BULLET_COMPOUNDING_TRAP": "gold_bullet_compounding",
+    "GOLD_RESTRICTED_COLLATERAL": "gold_restricted_collateral",
 }
 
 

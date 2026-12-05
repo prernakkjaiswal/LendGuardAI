@@ -61,6 +61,18 @@ class GoldCollateralTerms(BaseModel):
     auction_failed_attempts_threshold: Optional[int] = Field(default=None, ge=0)
     surplus_refund_days: Optional[int] = Field(default=None, ge=0)
     stone_deduction_itemized: Optional[bool] = Field(default=None)
+    collateral_type: Optional[str] = Field(
+        default=None,
+        description="ornaments, coins, bullion, or gold_etf",
+    )
+    off_venue_private_sale: Optional[bool] = Field(
+        default=None,
+        description="True if contract permits unapproved private/off-venue auction sale",
+    )
+    bullet_compounding_or_renewal_trap: Optional[bool] = Field(
+        default=None,
+        description="True if bullet repayment compounds interest or levies hidden renewal fees",
+    )
 
     @model_validator(mode="after")
     def derive_net_weight(self) -> "GoldCollateralTerms":

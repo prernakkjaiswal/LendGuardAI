@@ -125,7 +125,7 @@ def check_gold_loan_compliance(loan: StandardizedLoanData) -> list[RedFlag]:
             )
         )
 
-    # 5. Auction reserve floor below RBI 90% (or 85% after 2 failed auctions)
+    # 5. Auction reserve floor below RBI 90% (or 85% after 2 failed auctions) or off-venue private sale
     if gc.auction_reserve_floor_pct is not None:
         failed_thresh = gc.auction_failed_attempts_threshold
         if gc.auction_reserve_floor_pct < 85.0 or (
@@ -144,6 +144,20 @@ def check_gold_loan_compliance(loan: StandardizedLoanData) -> list[RedFlag]:
                 )
             )
 
+    if gc.off_venue_private_sale is True:
+        flags.append(
+            RedFlag(
+                code="GOLD_OFF_VENUE_AUCTION",
+                title="Unapproved Private / Off-Venue Auction Clause",
+                severity=Severity.CRITICAL,
+                explanation=(
+                    "Contract permits private or off-venue sale of pledged gold instead of "
+                    "a transparent public/approved auction process."
+                ),
+                plain_action="Insist on transparent public auction through RBI-compliant approved venues only.",
+            )
+        )
+
     # 6. Surplus refund window past RBI 7 working days
     if gc.surplus_refund_days is not None and gc.surplus_refund_days > 7:
         flags.append(
@@ -156,6 +170,43 @@ def check_gold_loan_compliance(loan: StandardizedLoanData) -> list[RedFlag]:
                     "RBI collateral rules require surplus refunds within 7 working days."
                 ),
                 plain_action="Require written commitment to refund any auction surplus within 7 working days.",
+            )
+        )
+
+    # 7. Bullet repayment balloon / compounding / hidden renewal fee trap
+    if gc.bullet_compounding_or_renewal_trap is True or (
+        loan.rate_type.value == "bullet" and loan.penal_interest_compounded is True
+    ):
+        flags.append(
+            RedFlag(
+                code="GOLD_BULLET_COMPOUNDING_TRAP",
+                title="Bullet Repayment Balloon / Compounding Renewal Trap",
+                severity=Severity.HIGH,
+                explanation=(
+                    "Bullet repayment scheme compounds interest/penalties or attaches hidden "
+                    "rollover/renewal fees if the lump sum is not cleared at maturity."
+                ),
+                plain_action="Verify total maturity payout in KFS and switch to monthly servicing if rollover fees apply.",
+            )
+        )
+
+    # 8. Restricted collateral (bullion/ETFs) or RBI weight cap violation (1 kg ornaments, 50g coins)
+    collateral_kind = (gc.collateral_type or "").lower()
+    weight_g = gc.gross_weight_grams or gc.net_weight_grams
+    restricted_type = collateral_kind in {"bullion", "primary_bullion", "gold_etf", "etf"}
+    ornament_cap_exceeded = collateral_kind in {"", "ornaments", "jewellery"} and weight_g is not None and weight_g > 1000.0
+    coin_cap_exceeded = collateral_kind == "coins" and weight_g is not None and weight_g > 50.0
+    if restricted_type or ornament_cap_exceeded or coin_cap_exceeded:
+        flags.append(
+            RedFlag(
+                code="GOLD_RESTRICTED_COLLATERAL",
+                title="Restricted Gold Collateral or RBI Weight Cap Violation",
+                severity=Severity.CRITICAL,
+                explanation=(
+                    "RBI Gold Collateral Directions cap ornaments at 1 kg and bank-minted coins at 50g "
+                    "per borrower, and prohibit lending against primary gold bullion or gold ETFs."
+                ),
+                plain_action="Ensure pledged collateral is eligible jewellery/coins within RBI weight caps.",
             )
         )
 

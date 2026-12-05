@@ -48,11 +48,27 @@
     "excerpt": "Lenders must transparently measure and document gross weight, stone/non-gold weight deductions, net gold weight, and purity in the standardized valuation certificate issued to the borrower."
   },
   {
-    "circular_id": "RBI Gold/Silver Collateral Directions",
-    "title": "Lending Against Gold and Silver Collateral — Auction & Surplus Refund",
-    "section": "Auction Notice, Reserve Floor & 7-Working-Day Surplus Refund",
+    "circular_id": "RBI Gold/Silver Collateral Directions (Id 12859 / 13156)",
+    "title": "Lending Against Gold and Silver Collateral — Auction Notice, Reserve Floor & 7-Day Surplus Refund",
+    "section": "Auction Notice, Reserve Floor, Approved Venue & 7-Working-Day Surplus Refund",
     "topic": "gold_auction_surplus",
-    "tags": ["auction", "notice", "reserve price", "90%", "85%", "surplus", "7 working days"],
-    "excerpt": "Lenders must give clear prior auction notice, set reserve prices at not less than 90% of current market value (85% only after two failed auction attempts), and refund any auction surplus to the borrower within 7 working days."
+    "tags": ["auction", "notice", "14 days", "reserve price", "90%", "85%", "private sale", "off-venue", "surplus", "7 working days"],
+    "excerpt": "Lenders must give mandatory prior written auction notice (at least 14 days with right to redeem), conduct auctions through approved transparent channels (no arbitrary private off-venue sales), set reserve prices at not less than 90% of current market value (85% only after two failed auction attempts), and refund any auction surplus to the borrower within 7 working days."
+  },
+  {
+    "circular_id": "RBI Gold/Silver Collateral Directions (Id 12859 / 13156)",
+    "title": "Lending Against Gold and Silver Collateral — Bullet Repayment & Renewal Caps",
+    "section": "Bullet Repayment Balloon, Compounding & Renewal Restrictions",
+    "topic": "gold_bullet_compounding",
+    "tags": ["bullet", "balloon", "compounding", "renewal", "rollover", "interest capitalization", "maturity"],
+    "excerpt": "For bullet-repayment gold loans, lenders must cap tenure (typically 12 months), refrain from compounding penal charges or hiding mandatory rollover/renewal fees, and ensure borrowers receive clear upfront KFS disclosure of total maturity payable."
+  },
+  {
+    "circular_id": "RBI Gold/Silver Collateral Directions (Id 12859 / 13156)",
+    "title": "Lending Against Gold and Silver Collateral — Eligible Collateral & Weight Caps",
+    "section": "Weight Caps (1 kg Ornaments / 50g Coins) & Ban on Primary Bullion / ETFs",
+    "topic": "gold_restricted_collateral",
+    "tags": ["1 kg", "1000g", "50g", "coins", "ornaments", "bullion", "gold etf", "primary gold", "weight cap"],
+    "excerpt": "Regulated entities may lend only against eligible gold ornaments (maximum 1 kg per borrower) and specially minted gold coins sold by banks (maximum 50 grams per borrower). Primary gold bullion/bars and gold ETFs/mutual fund units are prohibited as collateral."
   }
 ]
