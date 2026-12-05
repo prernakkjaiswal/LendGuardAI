@@ -83,6 +83,8 @@ class AuditResponse(BaseModel):
     red_flags: list[RedFlag] = Field(default_factory=list)
     risk_score: int = Field(..., ge=0, le=100)
     risk_tier: str
+    simple_total_cost_summary: str = ""
+    simple_hidden_charges_list: list[str] = Field(default_factory=list)
     plain_summary_bullets: list[str] = Field(default_factory=list)
     requires_ocr_confirmation: bool = False
     negotiation_draft: NegotiationDraft

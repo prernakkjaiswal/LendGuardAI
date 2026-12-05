@@ -83,6 +83,8 @@ export interface AuditResponse {
   red_flags: RedFlag[];
   risk_score: number;
   risk_tier: string;
+  simple_total_cost_summary?: string;
+  simple_hidden_charges_list?: string[];
   plain_summary_bullets: string[];
   requires_ocr_confirmation: boolean;
   negotiation_draft: NegotiationDraft;

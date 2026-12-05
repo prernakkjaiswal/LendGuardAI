@@ -264,6 +264,30 @@ export default function HomePage() {
 
           <PaybackCards breakdown={audit.financial_breakdown} />
 
+          {audit.simple_total_cost_summary && (
+            <section className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-5 shadow-sm">
+              <h3 className="text-base font-bold text-indigo-950">
+                What You Will Pay & Hidden Risks (Simple Language, No Jargon)
+              </h3>
+              <p className="mt-2 text-sm font-medium text-slate-900">
+                {audit.simple_total_cost_summary}
+              </p>
+              {audit.simple_hidden_charges_list &&
+                audit.simple_hidden_charges_list.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-rose-800">
+                      Hidden Charges & Watch-Outs:
+                    </p>
+                    <ul className="mt-2 space-y-1.5 text-sm text-slate-800">
+                      {audit.simple_hidden_charges_list.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+            </section>
+          )}
+
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <h3 className="text-base font-semibold text-slate-900">
               Plain-Language Summary (Zero Legalese)

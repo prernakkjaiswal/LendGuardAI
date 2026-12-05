@@ -47,6 +47,8 @@ def test_text_audit_gold_loan_end_to_end():
     assert len(data["red_flags"]) >= 4
     assert all(len(f["citations"]) >= 1 for f in data["red_flags"])
     assert len(data["plain_summary_bullets"]) >= 4
+    assert "In the end, you have to pay" in data["simple_total_cost_summary"]
+    assert any(item.startswith("1. ") for item in data["simple_hidden_charges_list"])
     assert "Request" in data["negotiation_draft"]["subject"]
 
 

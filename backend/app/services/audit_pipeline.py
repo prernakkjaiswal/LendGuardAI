@@ -16,7 +16,12 @@ from app.services.compliance.gold_loan_rules import check_gold_loan_compliance
 from app.services.compliance.kfs_rules import check_kfs_compliance
 from app.services.defense.alternatives import match_formal_alternatives
 from app.services.finance.apr_engine import calculate_financial_breakdown
-from app.services.llm.copilot import build_negotiation_draft, build_plain_language_summary
+from app.services.llm.copilot import (
+    build_negotiation_draft,
+    build_plain_language_summary,
+    build_simple_hidden_charges_list,
+    build_simple_total_cost_summary,
+)
 from app.services.llm.extractor import extract_standardized_loan
 from app.services.rag.retriever import get_rbi_retriever
 from app.services.redaction.pii_scrubber import scrub_pii
@@ -50,6 +55,8 @@ def run_audit_from_loan_data(loan: StandardizedLoanData) -> AuditResponse:
     flags = retriever.ground_red_flags(flags)
 
     risk_score, risk_tier = _compute_risk_score(flags)
+    simple_total_cost = build_simple_total_cost_summary(loan, breakdown)
+    simple_hidden_charges = build_simple_hidden_charges_list(loan, breakdown, flags)
     summary_bullets = build_plain_language_summary(loan, breakdown, flags)
     negotiation = build_negotiation_draft(loan, breakdown, flags)
     alternatives = match_formal_alternatives(loan, breakdown)
@@ -62,6 +69,8 @@ def run_audit_from_loan_data(loan: StandardizedLoanData) -> AuditResponse:
         red_flags=flags,
         risk_score=risk_score,
         risk_tier=risk_tier,
+        simple_total_cost_summary=simple_total_cost,
+        simple_hidden_charges_list=simple_hidden_charges,
         plain_summary_bullets=summary_bullets,
         requires_ocr_confirmation=needs_ocr,
         negotiation_draft=negotiation,
