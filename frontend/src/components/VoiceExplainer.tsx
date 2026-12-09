@@ -1,29 +1,29 @@
-"use client";
-
 import { useState } from "react";
 import { Volume2 } from "lucide-react";
-import { fetchVernacularVoice } from "@/lib/api";
-import type { VoiceResponse } from "@/lib/types";
+import { fetchVoiceExplanation } from "@/services/api";
+import type { VoiceResponse } from "@/services/types";
 
 const LANGUAGES = [
-  { code: "hi", label: "Hindi" },
+  { code: "en", label: "English" },
   { code: "hinglish", label: "Hinglish" },
+  { code: "hi", label: "Hindi" },
   { code: "mr", label: "Marathi" },
   { code: "gu", label: "Gujarati" },
-  { code: "en", label: "English" },
 ] as const;
 
 export function VoiceExplainer({ bullets }: { bullets: string[] }) {
   const [language, setLanguage] = useState<
     "en" | "hi" | "hinglish" | "mr" | "gu"
-  >("hinglish");
+  >("en");
   const [voiceData, setVoiceData] = useState<VoiceResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handlePlay = async () => {
     setLoading(true);
+    setError(null);
     try {
-      const res = await fetchVernacularVoice(bullets, language);
+      const res = await fetchVoiceExplanation(bullets, language);
       setVoiceData(res);
       if (res.audio_base64 && res.mime_type?.startsWith("audio/")) {
         const audio = new Audio(
@@ -36,21 +36,26 @@ export function VoiceExplainer({ bullets }: { bullets: string[] }) {
         utter.lang = language === "en" ? "en-IN" : "hi-IN";
         window.speechSynthesis.speak(utter);
       }
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Could not load voice explanation."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-slate-900">
-            Vernacular Voice Explainer
+            Audio & Plain-Language Explanation
           </h3>
           <p className="text-xs text-slate-500">
-            Listen to plain-language summary via Bhashini / Sarvam AI or browser
-            speech
+            Listen to your loan summary read aloud in your preferred language.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -61,7 +66,7 @@ export function VoiceExplainer({ bullets }: { bullets: string[] }) {
                 e.target.value as "en" | "hi" | "hinglish" | "mr" | "gu"
               )
             }
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium"
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700"
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -73,19 +78,23 @@ export function VoiceExplainer({ bullets }: { bullets: string[] }) {
             type="button"
             onClick={handlePlay}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
           >
             <Volume2 className="h-4 w-4" />
-            {loading ? "Preparing..." : "Play Explanation"}
+            {loading ? "Preparing..." : "Play Summary"}
           </button>
         </div>
       </div>
 
+      {error && (
+        <div className="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
+          {error}
+        </div>
+      )}
+
       {voiceData && (
-        <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-          <span className="font-semibold text-slate-900">
-            Script ({voiceData.provider_used}):
-          </span>{" "}
+        <div className="mt-3 rounded-lg bg-blue-50/70 p-3 text-xs text-slate-700">
+          <span className="font-semibold text-blue-900">Spoken Script:</span>{" "}
           {voiceData.translated_script}
         </div>
       )}
