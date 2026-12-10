@@ -9,7 +9,11 @@ import type {
 } from "./types";
 
 const API_BASE =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "/api";
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "/api";
+
+const HEALTH_URL = API_BASE.startsWith("http")
+  ? `${new URL(API_BASE).origin}/health`
+  : "/health";
 
 async function requestJson<T>(
   input: string,
@@ -56,7 +60,7 @@ export async function checkBackendHealth(): Promise<{
   status: string;
   service: string;
 }> {
-  return requestJson<{ status: string; service: string }>("/health");
+  return requestJson<{ status: string; service: string }>(HEALTH_URL);
 }
 
 export async function analyzeLoanText(

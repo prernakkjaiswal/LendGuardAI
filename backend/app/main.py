@@ -60,6 +60,8 @@ def create_app() -> FastAPI:
         return {"status": "ok", "service": settings.app_name}
 
     app.include_router(audit_router, prefix=settings.api_prefix)
+    if settings.api_prefix != "/api":
+        app.include_router(audit_router, prefix="/api")
     return app
 
 

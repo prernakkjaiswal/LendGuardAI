@@ -131,3 +131,36 @@ def test_voice_prebounce_and_extension_endpoints():
         "EXT_INVASIVE_PERMISSIONS",
         "EXT_NO_KFS_VISIBLE",
     }.issubset(codes)
+
+
+def test_vite_frontend_aliases_and_cors_parsing():
+    from app.core.config import Settings
+
+    s = Settings(cors_origins="https://a.onrender.com, https://b.onrender.com")
+    assert s.cors_origins == ["https://a.onrender.com", "https://b.onrender.com"]
+
+    analyze_res = client.post(
+        "/api/analyze/text",
+        json={
+            "contract_text": (
+                "Personal Loan Agreement\n"
+                "Sanctioned Amount: Rs 100000\n"
+                "Interest Rate: 12% reducing\n"
+                "Tenure: 12 months\n"
+            )
+        },
+    )
+    assert analyze_res.status_code == 200
+    assert analyze_res.json()["financial_breakdown"]["sanctioned_amount_inr"] == 100000.0
+
+    contact_res = client.post(
+        "/api/contact",
+        json={
+            "name": "Asha Verma",
+            "email": "asha@example.com",
+            "topic": "Agreement Question",
+            "message": "Please explain how processing fee affects APR.",
+        },
+    )
+    assert contact_res.status_code == 200
+    assert contact_res.json()["status"] == "received"

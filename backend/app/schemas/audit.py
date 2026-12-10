@@ -147,3 +147,16 @@ class ExtensionScanResponse(BaseModel):
     safe_to_proceed: bool
     findings: list[ExtensionFinding] = Field(default_factory=list)
     redacted_snippet: str
+
+
+class ContactRequest(BaseModel):
+    name: str = Field(..., min_length=2)
+    email: str = Field(..., min_length=5)
+    topic: str = Field(default="General Question")
+    message: str = Field(..., min_length=10)
+
+
+class ContactResponse(BaseModel):
+    ticket_id: str
+    status: str
+    message: str

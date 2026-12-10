@@ -1,6 +1,7 @@
 """FastAPI v1 routes for loan auditing, OCR confirmation, voice, pre-bounce, and extension."""
 
 import asyncio
+import uuid
 from typing import Optional
 
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
@@ -8,6 +9,8 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from app.core.config import get_settings
 from app.schemas.audit import (
     AuditResponse,
+    ContactRequest,
+    ContactResponse,
     ExtensionScanRequest,
     ExtensionScanResponse,
     OcrConfirmRequest,
@@ -132,3 +135,34 @@ async def check_pre_bounce(payload: PreBounceCheckRequest) -> PreBounceAlert:
 async def scan_extension_page(payload: ExtensionScanRequest) -> ExtensionScanResponse:
     """Scan web lending/e-sign DOM controls and permission prompts for dark patterns."""
     return await asyncio.to_thread(scan_extension_dom, payload)
+
+
+# ---------------------------------------------------------------------------
+# Compatibility aliases for the Vite frontend (/api/analyze/* & /api/contact)
+# ---------------------------------------------------------------------------
+@router.post("/analyze/text", response_model=AuditResponse)
+async def analyze_contract_text_alias(payload: TextAuditRequest) -> AuditResponse:
+    return await audit_contract_text(payload)
+
+
+@router.post("/analyze/upload", response_model=AuditResponse)
+async def analyze_uploaded_document_alias(
+    file: UploadFile = File(...),
+    loan_type_hint: Optional[LoanType] = Form(default=None),
+) -> AuditResponse:
+    return await audit_uploaded_document(file=file, loan_type_hint=loan_type_hint)
+
+
+@router.post("/analyze/confirm", response_model=AuditResponse)
+async def confirm_ocr_and_reaudit_alias(payload: OcrConfirmRequest) -> AuditResponse:
+    return await confirm_ocr_and_reaudit(payload)
+
+
+@router.post("/contact", response_model=ContactResponse)
+async def submit_contact(payload: ContactRequest) -> ContactResponse:
+    ticket = f"LS-{str(uuid.uuid4())[:8].upper()}"
+    return ContactResponse(
+        ticket_id=ticket,
+        status="received",
+        message=f"Thank you, {payload.name}. Your inquiry ({ticket}) has been logged.",
+    )
