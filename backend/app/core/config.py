@@ -2,9 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -40,7 +40,8 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 60
 
     # CORS (supports comma-separated string or JSON list via CORS_ORIGINS env var)
-    cors_origins: list[str] = [
+    cors_origins: Annotated[list[str], NoDecode] = [
+        "http://localhost:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]

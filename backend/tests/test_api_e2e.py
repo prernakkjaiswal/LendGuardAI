@@ -133,10 +133,11 @@ def test_voice_prebounce_and_extension_endpoints():
     }.issubset(codes)
 
 
-def test_vite_frontend_aliases_and_cors_parsing():
+def test_vite_frontend_aliases_and_cors_parsing(monkeypatch):
     from app.core.config import Settings
 
-    s = Settings(cors_origins="https://a.onrender.com, https://b.onrender.com")
+    monkeypatch.setenv("CORS_ORIGINS", "https://a.onrender.com, https://b.onrender.com")
+    s = Settings()
     assert s.cors_origins == ["https://a.onrender.com", "https://b.onrender.com"]
 
     analyze_res = client.post(

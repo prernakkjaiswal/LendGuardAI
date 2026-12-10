@@ -14,6 +14,7 @@ import {
 import {
   analyzeLoanFile,
   analyzeLoanText,
+  BACKEND_DISPLAY_URL,
   checkBackendHealth,
   checkPreBounce,
   confirmOcrReaudit,
@@ -238,8 +239,8 @@ export function AnalyzePage() {
               <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
               <span>
                 The LoanSafe FastAPI backend is not reachable at{" "}
-                <code className="font-semibold">http://127.0.0.1:8000</code>.
-                Start it before running an analysis.
+                <code className="font-semibold">{BACKEND_DISPLAY_URL}</code>.
+                Please wait a few seconds if Render free tier is waking up, or check your backend URL.
               </span>
             </div>
           )}

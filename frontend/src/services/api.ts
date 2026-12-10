@@ -8,12 +8,25 @@ import type {
   VoiceResponse,
 } from "./types";
 
-const API_BASE =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "/api";
+function resolveApiBase(raw?: string): string {
+  const cleaned = raw?.trim().replace(/\/+$/, "");
+  if (!cleaned) return "/api";
+  const withProto = cleaned.startsWith("http") ? cleaned : `https://${cleaned}`;
+  if (withProto.endsWith("/api") || withProto.endsWith("/api/v1")) {
+    return withProto;
+  }
+  return `${withProto}/api`;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_BASE_URL);
 
 const HEALTH_URL = API_BASE.startsWith("http")
   ? `${new URL(API_BASE).origin}/health`
   : "/health";
+
+export const BACKEND_DISPLAY_URL = API_BASE.startsWith("http")
+  ? new URL(API_BASE).origin
+  : "http://127.0.0.1:8000";
 
 async function requestJson<T>(
   input: string,
