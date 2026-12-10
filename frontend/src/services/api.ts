@@ -1,0 +1,134 @@
+import type {
+  AuditResponse,
+  ContactPayload,
+  ContactResponse,
+  LoanType,
+  PreBounceAlert,
+  StandardizedLoanData,
+  VoiceResponse,
+} from "./types";
+
+const API_BASE =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "/api";
+
+async function requestJson<T>(
+  input: string,
+  init?: RequestInit
+): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(input, init);
+  } catch {
+    throw new Error(
+      "Cannot reach the LoanSafe backend server. Please make sure FastAPI is running on http://127.0.0.1:8000."
+    );
+  }
+
+  if (!res.ok) {
+    const raw = await res.text();
+    if (res.status >= 500 && (!raw || raw.includes("ECONNREFUSED"))) {
+      throw new Error(
+        "The LoanSafe backend server is unavailable or returned a server error. Make sure FastAPI is running on port 8000."
+      );
+    }
+    try {
+      const parsed = JSON.parse(raw) as {
+        detail?: string | Array<{ msg?: string }>;
+      };
+      if (typeof parsed.detail === "string") {
+        throw new Error(parsed.detail);
+      }
+      if (Array.isArray(parsed.detail) && parsed.detail[0]?.msg) {
+        throw new Error(parsed.detail[0].msg);
+      }
+    } catch (e) {
+      if (e instanceof Error && raw.startsWith("{") && e.message !== raw) {
+        throw e;
+      }
+    }
+    throw new Error(raw || `Request failed with status ${res.status}`);
+  }
+
+  return res.json() as Promise<T>;
+}
+
+export async function checkBackendHealth(): Promise<{
+  status: string;
+  service: string;
+}> {
+  return requestJson<{ status: string; service: string }>("/health");
+}
+
+export async function analyzeLoanText(
+  contractText: string,
+  loanTypeHint?: LoanType
+): Promise<AuditResponse> {
+  return requestJson<AuditResponse>(`${API_BASE}/analyze/text`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contract_text: contractText,
+      loan_type_hint: loanTypeHint ?? null,
+    }),
+  });
+}
+
+export async function analyzeLoanFile(
+  file: File,
+  loanTypeHint?: LoanType
+): Promise<AuditResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  if (loanTypeHint) {
+    form.append("loan_type_hint", loanTypeHint);
+  }
+  return requestJson<AuditResponse>(`${API_BASE}/analyze/upload`, {
+    method: "POST",
+    body: form,
+  });
+}
+
+export async function confirmOcrReaudit(
+  auditId: string,
+  loanData: StandardizedLoanData
+): Promise<AuditResponse> {
+  return requestJson<AuditResponse>(`${API_BASE}/analyze/confirm`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ audit_id: auditId, loan_data: loanData }),
+  });
+}
+
+export async function fetchVoiceExplanation(
+  bullets: string[],
+  language: "en" | "hi" | "hinglish" | "mr" | "gu"
+): Promise<VoiceResponse> {
+  return requestJson<VoiceResponse>(`${API_BASE}/voice/explain`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ summary_bullets: bullets, language }),
+  });
+}
+
+export async function checkPreBounce(payload: {
+  scheduled_debit_inr: number;
+  available_balance_inr: number;
+  hours_until_debit: number;
+  estimated_bounce_fee_inr: number;
+}): Promise<PreBounceAlert> {
+  return requestJson<PreBounceAlert>(`${API_BASE}/defense/pre-bounce`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function submitContactForm(
+  payload: ContactPayload
+): Promise<ContactResponse> {
+  return requestJson<ContactResponse>(`${API_BASE}/contact`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}

@@ -109,3 +109,16 @@ export interface PreBounceAlert {
   estimated_bounce_fee_inr: number;
   recommended_action: string;
 }
+
+export interface ContactPayload {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+}
+
+export interface ContactResponse {
+  ticket_id: string;
+  status: string;
+  message: string;
+}
