@@ -73,3 +73,33 @@ def test_opencv_receipt_preprocessing_outputs_binary_image():
     assert processed.ndim == 2
     assert processed.shape[0] >= 320
     assert processed.shape[1] >= 1200
+
+
+def test_corrupt_pdf_returns_clean_422_and_rapidocr_mock_works(monkeypatch):
+    bad_res = client.post(
+        "/api/analyze/upload",
+        files={"file": ("broken.pdf", b"not-a-valid-pdf", "application/pdf")},
+    )
+    assert bad_res.status_code == 422
+    assert "Could not read the PDF" in bad_res.json()["detail"]
+
+    # Verify /api/analyze/upload handles image OCR output cleanly
+    from app.services.ingestion.ocr_extractor import OcrExtractionOutput
+
+    monkeypatch.setattr(
+        "app.api.v1.routes.audit.extract_receipt_ocr",
+        lambda _bytes: OcrExtractionOutput(
+            raw_text="Gold Loan Receipt\nSanctioned Amount: Rs 120000\nInterest Rate: 14% bullet\nTenure: 6 months\n",
+            confidences=[],
+            needs_confirmation=False,
+        ),
+    )
+    img = Image.new("RGB", (300, 150), color=(255, 255, 255))
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    img_res = client.post(
+        "/api/analyze/upload",
+        files={"file": ("receipt.png", buf.getvalue(), "image/png")},
+    )
+    assert img_res.status_code == 200
+    assert img_res.json()["financial_breakdown"]["sanctioned_amount_inr"] == 120000.0

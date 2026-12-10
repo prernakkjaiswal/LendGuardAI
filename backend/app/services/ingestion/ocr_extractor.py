@@ -1,4 +1,4 @@
-"""Image preprocessing (OpenCV) and scanned receipt OCR (EasyOCR)."""
+"""Image preprocessing (OpenCV) and scanned receipt OCR (EasyOCR / RapidOCR)."""
 
 from dataclasses import dataclass
 from functools import lru_cache
@@ -25,11 +25,15 @@ def preprocess_receipt_image(image_bytes: bytes) -> np.ndarray:
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-    # Upscale small receipt photos for sharper character recognition
+    # Normalize resolution: upscale tiny receipts and cap huge phone photos to stay low-RAM on Render
     height, width = gray.shape[:2]
-    if max(height, width) < 1200:
-        scale = 1200.0 / max(height, width)
+    max_dim = max(height, width)
+    if max_dim < 1200:
+        scale = 1200.0 / max_dim
         gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
+    elif max_dim > 1800:
+        scale = 1800.0 / max_dim
+        gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
 
     # Contrast Limited Adaptive Histogram Equalization
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
@@ -69,45 +73,65 @@ def preprocess_receipt_image(image_bytes: bytes) -> np.ndarray:
 
 
 @lru_cache(maxsize=1)
-def _get_easyocr_reader():
+def _get_ocr_backend() -> tuple[str, object]:
     try:
         import easyocr
-    except ImportError as exc:
-        raise RuntimeError(
-            "EasyOCR is not installed. Install optional extra `lendguard-backend[ocr]` "
-            "or upload a digital PDF / paste contract text."
-        ) from exc
-    return easyocr.Reader(["en", "hi"], gpu=False)
+
+        return ("easyocr", easyocr.Reader(["en", "hi"], gpu=False))
+    except ImportError:
+        pass
+
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+
+        return ("rapidocr", RapidOCR())
+    except ImportError:
+        pass
+
+    raise RuntimeError(
+        "No OCR engine installed on server. Install `rapidocr-onnxruntime` or `easyocr`, "
+        "or upload a digital PDF / paste contract text."
+    )
 
 
 def extract_receipt_ocr(
     image_bytes: bytes,
     confidence_threshold: float = 0.78,
 ) -> OcrExtractionOutput:
-    """Run OpenCV preprocessing + EasyOCR and flag low-confidence numeric fields."""
+    """Run OpenCV preprocessing + OCR (EasyOCR or RapidOCR) and flag low-confidence numbers."""
     processed = preprocess_receipt_image(image_bytes)
-    reader = _get_easyocr_reader()
-    results = reader.readtext(processed, detail=1, paragraph=False)
+    backend_name, reader = _get_ocr_backend()
+
+    if backend_name == "easyocr":
+        raw_results = reader.readtext(processed, detail=1, paragraph=False)  # type: ignore[attr-defined]
+        entries = [(text, float(conf)) for (_bbox, text, conf) in raw_results]
+    else:
+        raw_results, _ = reader(processed)  # type: ignore[misc]
+        entries = [
+            (str(item[1]), float(item[2]))
+            for item in (raw_results or [])
+            if len(item) >= 3
+        ]
 
     lines: list[str] = []
     confidences: list[OcrFieldConfidence] = []
     needs_confirm = False
 
-    for idx, (_bbox, text, conf) in enumerate(results):
+    for idx, (text, conf) in enumerate(entries):
         cleaned = text.strip()
         if not cleaned:
             continue
         lines.append(cleaned)
         has_digits = any(ch.isdigit() for ch in cleaned)
         if has_digits:
-            low_conf = float(conf) < confidence_threshold
+            low_conf = conf < confidence_threshold
             if low_conf:
                 needs_confirm = True
             confidences.append(
                 OcrFieldConfidence(
                     field_name=f"numeric_line_{idx + 1}",
                     extracted_value=cleaned,
-                    confidence=round(float(conf), 3),
+                    confidence=round(conf, 3),
                     needs_confirmation=low_conf,
                 )
             )

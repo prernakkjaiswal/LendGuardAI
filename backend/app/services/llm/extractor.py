@@ -125,7 +125,8 @@ def extract_loan_data_heuristic(
     ]
     for label, pat in fee_specs:
         amt = _parse_inr(pat, redacted_text)
-        if amt and amt > 0 and amt < sanctioned:
+        running_fees = sum(f.amount_inr for f in fees)
+        if amt and amt > 0 and (running_fees + amt) < sanctioned:
             is_unlisted = any(
                 marker in lower
                 for marker in ["not in kfs", "unlisted", "additional charge", "hidden", "not disclosed in kfs"]

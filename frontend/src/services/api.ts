@@ -37,7 +37,7 @@ async function requestJson<T>(
     res = await fetch(input, init);
   } catch {
     throw new Error(
-      "Cannot reach the LoanSafe backend server. Please make sure FastAPI is running on http://127.0.0.1:8000."
+      `Cannot reach the LoanSafe backend server at ${BACKEND_DISPLAY_URL}. If deployed on Render free tier, wait 30 seconds for wake-up and retry.`
     );
   }
 
@@ -45,7 +45,12 @@ async function requestJson<T>(
     const raw = await res.text();
     if (res.status >= 500 && (!raw || raw.includes("ECONNREFUSED"))) {
       throw new Error(
-        "The LoanSafe backend server is unavailable or returned a server error. Make sure FastAPI is running on port 8000."
+        `The LoanSafe backend server (${BACKEND_DISPLAY_URL}) is unavailable or waking up. Please retry in a few seconds.`
+      );
+    }
+    if (raw.trim().startsWith("<")) {
+      throw new Error(
+        `Received HTML error page (HTTP ${res.status}) from ${input}. Check VITE_API_BASE_URL or wait for the Render backend to finish starting.`
       );
     }
     try {

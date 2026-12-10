@@ -27,7 +27,7 @@ from app.services.audit_pipeline import (
 )
 from app.services.defense.pre_bounce import PreBounceCheckRequest, evaluate_pre_bounce_risk
 from app.services.ingestion.ocr_extractor import extract_receipt_ocr
-from app.services.ingestion.pdf_extractor import extract_pdf_text
+from app.services.ingestion.pdf_extractor import extract_pdf_text, render_pdf_pages_as_png
 from app.services.llm.extractor import extract_standardized_loan
 from app.services.redaction.pii_scrubber import scrub_pii
 from app.services.voice.vernacular_tts import synthesize_vernacular_voice
@@ -66,13 +66,48 @@ async def audit_uploaded_document(
     content_type = (file.content_type or "").lower()
 
     if filename.endswith(".pdf") or "pdf" in content_type:
-        raw_text = await asyncio.to_thread(extract_pdf_text, content)
-        if not raw_text:
+        try:
+            raw_text = await asyncio.to_thread(extract_pdf_text, content)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        if raw_text:
+            return await asyncio.to_thread(run_audit_from_text, raw_text, loan_type_hint)
+
+        # Scanned PDF fallback: render first few pages and run OCR
+        page_images = await asyncio.to_thread(render_pdf_pages_as_png, content, 3)
+        if not page_images:
             raise HTTPException(
                 status_code=422,
-                detail="No selectable text found in PDF. If this is a scanned PDF, upload page images for OCR.",
+                detail="No selectable text found in PDF. If this is a scanned PDF, upload page images or paste text.",
             )
-        return await asyncio.to_thread(run_audit_from_text, raw_text, loan_type_hint)
+
+        ocr_texts: list[str] = []
+        all_confidences = []
+        try:
+            for img_bytes in page_images:
+                ocr_out = await asyncio.to_thread(extract_receipt_ocr, img_bytes)
+                if ocr_out.raw_text.strip():
+                    ocr_texts.append(ocr_out.raw_text)
+                    all_confidences.extend(ocr_out.confidences)
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+        combined_ocr = "\n".join(ocr_texts).strip()
+        if not combined_ocr:
+            raise HTTPException(
+                status_code=422,
+                detail="No readable text found in scanned PDF. Please upload a clearer scan or paste text.",
+            )
+        redaction = scrub_pii(combined_ocr)
+        loan = await asyncio.to_thread(
+            extract_standardized_loan,
+            redaction.redacted_text,
+            loan_type_hint,
+            redaction.redaction_count,
+        )
+        loan.ocr_confidences = all_confidences
+        return await asyncio.to_thread(run_audit_from_loan_data, loan)
 
     if any(
         filename.endswith(ext) for ext in (".png", ".jpg", ".jpeg", ".webp", ".bmp")
