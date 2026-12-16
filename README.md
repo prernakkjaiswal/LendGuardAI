@@ -1,6 +1,9 @@
 # LendGuard AI
 
+
+
 Loan contract risk auditor and borrower-protection platform built for Indian retail, MSME, and emergency lending under Reserve Bank of India (RBI) Key Facts Statement (KFS) and Gold/Silver Collateral rules.
+working site is https://lendguard-frontend-kkxo.onrender.com/
 
 ## Project Structure
 
@@ -53,4 +56,3 @@ python ml/eval.py
 # On a CUDA GPU environment with ml/requirements.txt installed:
 python ml/train_lora.py --epochs 3
 ```
-working site is https://lendguard-frontend-kkxo.onrender.com/
